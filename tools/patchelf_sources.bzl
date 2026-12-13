@@ -4,9 +4,9 @@ load("@bazel_tools//tools/build_defs/repo:http.bzl", _http_archive = "http_archi
 load("@bazel_tools//tools/build_defs/repo:utils.bzl", "maybe")
 
 VERSIONS = {
-    "0.19.3": {
-        "url": "https://github.com/NixOS/patchelf/releases/download/0.19.3/patchelf-0.19.3.tar.bz2",
-        "sha256": "20dbe23e9dbc4ad769078a867ad002c04297a069ff93c95fb72242dd55d4dd6f",
+    "0.19.2": {
+        "url": "https://github.com/NixOS/patchelf/releases/download/0.19.2/patchelf-0.19.2.tar.bz2",
+        "sha256": "d4ad9a4e5c689e09119ce2f30a94b0e8b4f98c78590123ea21665e34c6928801",
     },
 }
 
