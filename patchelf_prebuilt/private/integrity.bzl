@@ -1,10 +1,10 @@
 "Generated during release by release_prep.sh, using integrity.jq"
 
 RELEASED_BINARY_INTEGRITY = {
-    "patchelf-v0.14.5-darwin-amd64": "7816d98e5ff5b3f0e66c2accd09f8d0415c4aa1f1950ec2ff1831082d558183d",
-    "patchelf-v0.14.5-darwin-arm64": "663243eb0eebc906d9edc75bb15e4e7f4163c0c3ff0b7254111eb614df8af82c",
-    "patchelf-v0.14.5-linux-amd64": "fd76981371cf8f6d9a53a1a260e97be41c84296617ff27a8744c90e196c42528",
-    "patchelf-v0.14.5-linux-arm64": "fa3509c9be5750dec6cae807786be97e9c8b42d7a8f6977e4310d3cb44556125",
-    "patchelf-v0.14.5-windows-amd64.exe": "bcee0cc272b47082830907c94a3d8871bad908141c59c8a59082d9044d983595",
-    "patchelf-v0.14.5-windows-arm64.exe": "7be22e26a1991be2ac6c371a4af3fb52e4696af9cf3f6778f0f2edb8fdc1834d",
+    "patchelf-v0.19.3-darwin-amd64": "14807c0a15f062cb812be5d7f50ff1f6a65353d40322b85ac08e9210a2c17715",
+    "patchelf-v0.19.3-darwin-arm64": "7a47f3e7722deffbc36004fab18ad9e5a7b2e111efc3d51f539d68b1e604e7b1",
+    "patchelf-v0.19.3-linux-amd64": "e8e3558a00440f2100291109e957464e99216eb6f5b8f79045f2e10b125b3e58",
+    "patchelf-v0.19.3-linux-arm64": "eb6fed1af784dd844968554317b59199ca875b8300dfc2dc4d0e861f1c737f7b",
+    "patchelf-v0.19.3-windows-amd64.exe": "d2db39829664f4e03fbb5b4be688e972a3498b041e8d1faa3aedf413c6b679ad",
+    "patchelf-v0.19.3-windows-arm64.exe": "553c5cf03cd6c5488677036c7e3a1bf1deed704176cabc5ca5f909c2cf511a5c",
 }

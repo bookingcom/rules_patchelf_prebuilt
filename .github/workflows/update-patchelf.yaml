@@ -1,0 +1,101 @@
+name: Update patchelf
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-patchelf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for new patchelf release and update files
+        id: update
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          LATEST_VERSION=$(curl -fsSL https://api.github.com/repos/NixOS/patchelf/releases/latest | jq -r '.tag_name | ltrimstr("v")')
+          CURRENT_VERSION=$(grep -oE '"[0-9]+\.[0-9]+\.[0-9]+"' tools/patchelf_sources.bzl | head -n1 | tr -d '"')
+
+          echo "Current version: ${CURRENT_VERSION}"
+          echo "Latest version: ${LATEST_VERSION}"
+
+          if [ "${LATEST_VERSION}" = "${CURRENT_VERSION}" ]; then
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          URL="https://github.com/NixOS/patchelf/releases/download/${LATEST_VERSION}/patchelf-${LATEST_VERSION}.tar.bz2"
+          SHA256=$(curl -fsSL "${URL}" | sha256sum | awk '{print $1}')
+
+          cat > tools/patchelf_sources.bzl <<EOF
+          "Creates repositories that can build patchelf for different versions from upstream"
+
+          load("@bazel_tools//tools/build_defs/repo:http.bzl", _http_archive = "http_archive")
+          load("@bazel_tools//tools/build_defs/repo:utils.bzl", "maybe")
+
+          VERSIONS = {
+              "${LATEST_VERSION}": {
+                  "url": "${URL}",
+                  "sha256": "${SHA256}",
+              },
+          }
+
+          def http_archive(name, **kwargs):
+              maybe(_http_archive, name = name, **kwargs)
+
+          def _patchelf_sources_extension(module_ctx):
+              repos = []
+
+              for version, info in VERSIONS.items():
+                  http_archive(
+                      name = "patchelf_sources_v{}".format(version),
+                      url = info["url"],
+                      build_file = "@//patchelf_prebuilt/private:BUILD.bazel.patchelf",
+                      strip_prefix = "patchelf-{}".format(version),
+                      sha256 = info["sha256"],
+                  )
+                  repos.append("patchelf_sources_v{}".format(version))
+
+              return module_ctx.extension_metadata(
+                  root_module_direct_deps = [],
+                  root_module_direct_dev_deps = repos,
+                  reproducible = True,
+              )
+
+          patchelf_sources = module_extension(
+              implementation = _patchelf_sources_extension,
+              tag_classes = {"register": tag_class()},
+          )
+          EOF
+
+          sed -i "s/patchelf_sources_v${CURRENT_VERSION}/patchelf_sources_v${LATEST_VERSION}/g" MODULE.bazel
+          sed -i "s/version = \"[^\"]*\" if version == \"0.0.0\"/version = \"${LATEST_VERSION}\" if version == \"0.0.0\"/" patchelf_prebuilt/version.bzl
+
+          echo "updated=true" >> "$GITHUB_OUTPUT"
+          echo "version=${LATEST_VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Create Pull Request
+        if: steps.update.outputs.updated == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: update patchelf to ${{ steps.update.outputs.version }}"
+          title: "chore: update patchelf to ${{ steps.update.outputs.version }}"
+          body: |
+            Automated daily check found a new `patchelf` release: `${{ steps.update.outputs.version }}`.
+
+            Updated:
+            - `tools/patchelf_sources.bzl`
+            - `MODULE.bazel`
+            - `patchelf_prebuilt/version.bzl`
+          branch: "chore/update-patchelf-${{ steps.update.outputs.version }}"
+          delete-branch: true
