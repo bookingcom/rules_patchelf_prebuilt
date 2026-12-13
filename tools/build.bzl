@@ -63,7 +63,7 @@ def register_all_tools(name):
             visibility = ["//visibility:public"],
         )
 
-        if version == VERSION:
+        if version == VERSION.split(".bcr")[0]:
             default_files = files
 
     write_source_files(
