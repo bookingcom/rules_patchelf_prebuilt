@@ -28,5 +28,6 @@ Follow these steps to update `patchelf` to the latest upstream release:
    - `patchelf_prebuilt/version.bzl`: Update the fallback version in `_get_version_and_is_prerelease()` to `"${LATEST_VERSION}"`.
 
 4. **Verify**:
+   - Run `bazel run --enable_bzlmod //.github/workflows:buildifier` to format Starlark/Bazel files, then `bazel run --enable_bzlmod //.github/workflows:buildifier.check` to verify.
    - Run `bazel test //...` in the repository root.
    - Run `bazel test //...` in `e2e/smoke`.
