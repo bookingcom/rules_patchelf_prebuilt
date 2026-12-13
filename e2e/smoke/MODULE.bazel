@@ -7,7 +7,6 @@ local_path_override(
 )
 
 patchelf_prebuilt = use_extension("@com_booking_rules_patchelf_prebuilt//patchelf_prebuilt:extensions.bzl", "patchelf_prebuilt")
-
 patchelf_prebuilt.toolchain()
 use_repo(patchelf_prebuilt, "patchelf_prebuilt_toolchains")
 
